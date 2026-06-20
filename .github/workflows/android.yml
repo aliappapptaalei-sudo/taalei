@@ -1,4 +1,4 @@
-name: Android Build
+name: Android Build (Release APK)
 
 on:
   push:
@@ -9,37 +9,45 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. دریافت کد
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. نصب Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 18
 
+      # 3. نصب dependencies
       - name: Install dependencies
         run: npm install
 
+      # 4. نصب Expo CLI
       - name: Install Expo CLI
         run: npm install -g expo-cli
 
-      - name: Prebuild Android project
+      # 5. ساخت پروژه native (android/ios)
+      - name: Expo Prebuild
         run: npx expo prebuild
 
-      - name: Setup Java (JDK 17)
+      # 6. نصب Java (برای Android build)
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Build APK (Debug)
+      # 7. ساخت APK واقعی (Release)
+      - name: Build Release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Upload APK artifact
+      # 8. خروجی گرفتن APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: app-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
