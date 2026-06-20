@@ -17,6 +17,14 @@ jobs:
 
       - run: npm install
 
-      - run: npm install -g eas-cli
+      - run: npx expo prebuild
 
-      - run: eas build -p android --non-interactive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
